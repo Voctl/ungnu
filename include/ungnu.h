@@ -26,6 +26,16 @@ void *xmalloc(size_t n);
 void *xrealloc(void *p, size_t n);
 char *xstrdup(const char *s);
 
+struct strset {
+	char **v;
+	int n;
+};
+
+int strset_has(const struct strset *s, const char *name);
+void strset_add(struct strset *s, const char *name);
+void strset_del(struct strset *s, const char *name);
+void strset_free(struct strset *s);
+
 enum tok_type {
 	TOK_EOF,
 	TOK_IDENT,
@@ -49,6 +59,35 @@ struct token {
 
 int lex(const char *src, size_t len, struct token **out, int *nout,
 	char *err, size_t errsz);
+int tok_copy(const char *src, const struct token *t, char *buf, size_t sz);
+int tok_eq_str(const char *src, const struct token *t, const char *s);
+
+enum dir_kind {
+	DIR_OTHER,
+	DIR_INCLUDE,
+	DIR_DEFINE,
+	DIR_UNDEF,
+	DIR_IF,
+	DIR_IFDEF,
+	DIR_IFNDEF,
+	DIR_ELIF,
+	DIR_ELSE,
+	DIR_ENDIF
+};
+
+struct directive {
+	enum dir_kind kind;
+	int system;
+	char name[256];
+};
+
+int parse_directive(const char *src, const struct token *tok,
+		    struct directive *out);
+int next_code(const struct token *toks, int ntok, int i);
+int prev_code(const struct token *toks, int i);
+int match_paren(const char *src, const struct token *toks, int ntok, int open);
+void find_local_defs(const char *src, const struct token *toks, int ntok,
+		     struct strset *defs);
 
 enum iface_kind {
 	IF_FUNCTION,
@@ -98,6 +137,27 @@ void db_free(struct db *db);
 const struct iface *db_lookup_symbol(const struct db *db, const char *name);
 const struct iface *db_lookup_header(const struct db *db, const char *name);
 int iface_is_issue(const struct iface *ifc);
+
+struct finding {
+	int line;
+	int col;
+	char *name;
+	const struct iface *ifc;
+	int tok;
+	int end_tok;
+	int conditional;
+};
+
+struct analysis {
+	struct token *toks;
+	int ntoks;
+	struct finding *findings;
+	int nfindings;
+};
+
+int analyze(const char *src, size_t len, const struct db *db,
+	    struct analysis *out, char *err, size_t errsz);
+void analysis_free(struct analysis *a);
 
 int parse_args(int argc, char **argv, struct options *opt);
 void usage(FILE *out);
