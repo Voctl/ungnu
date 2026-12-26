@@ -1,0 +1,24 @@
+tests/cases/gnu_headers.c:1: GNU header: error.h
+  portability: GNU-specific header
+  suggestion: implement a small local error-reporting function
+  automatic replacement: unavailable
+
+tests/cases/gnu_headers.c:2: GNU header: argp.h
+  portability: GNU-specific header
+  suggestion: getopt or a hand-written argument parser
+  automatic replacement: unavailable
+
+tests/cases/gnu_headers.c:3: GNU header: features.h
+  portability: GNU-specific header
+  suggestion: do not include directly; use standard feature-test macros and the build system
+  automatic replacement: unavailable
+
+tests/cases/gnu_headers.c:4: GNU header: getopt.h
+  portability: GNU-specific header (declares GNU getopt extensions)
+  suggestion: unistd.h for POSIX getopt, plus a local long-option parser
+  automatic replacement: unavailable
+
+tests/cases/gnu_headers.c:5: GNU header: obstack.h
+  portability: GNU-specific header
+  suggestion: malloc and realloc, or a local arena
+  automatic replacement: unavailable

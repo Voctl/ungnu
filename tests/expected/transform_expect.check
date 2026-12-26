@@ -1,0 +1,49 @@
+tests/cases/transform_expect.c:10: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:11: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:12: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:12: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:13: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:14: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:17: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:18: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/transform_expect.c:21: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: unavailable (pattern not matched)
+
+tests/cases/transform_expect.c:22: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)

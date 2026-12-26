@@ -1,0 +1,9 @@
+tests/cases/guarded.h:4: GNU header: error.h
+  portability: GNU-specific header
+  suggestion: implement a small local error-reporting function
+  automatic replacement: unavailable
+
+tests/cases/guarded.h:8: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)

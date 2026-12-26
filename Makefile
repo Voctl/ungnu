@@ -21,7 +21,15 @@ ungnu: $(OBJ)
 
 $(OBJ): include/ungnu.h
 
+test: ungnu
+	sh tests/run.sh
+
+install: ungnu
+	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(DATADIR)
+	install -m 755 ungnu $(DESTDIR)$(BINDIR)/ungnu
+	install -m 644 data/interfaces $(DESTDIR)$(DATADIR)/interfaces
+
 clean:
 	rm -f ungnu $(OBJ)
 
-.PHONY: all clean
+.PHONY: all test install clean
