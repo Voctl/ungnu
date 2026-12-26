@@ -1,13 +1,13 @@
 CC ?= cc
 CFLAGS ?= -O2 -g
 WARN = -std=c11 -Wall -Wextra -Wpedantic -Werror
-CPPFLAGS += -Iinclude
-
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share/ungnu
 
-SRC = src/main.c src/args.c src/util.c src/lexer.c
+CPPFLAGS += -Iinclude -DUNGNU_DATADIR=\"$(DATADIR)\"
+
+SRC = src/main.c src/args.c src/util.c src/lexer.c src/database.c
 OBJ = $(SRC:.c=.o)
 
 all: ungnu

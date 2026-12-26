@@ -1,0 +1,178 @@
+# ungnu interface database
+# fields: name|kind|origin|standard|availability|suggestion|safety|notes
+# kind: function, builtin, extension, keyword, variable, syntax, header, header-prefix
+# origin: GNU, Linux, compiler, POSIX, BSD, ISO
+# safety: auto (implemented automatic replacement), manual, unsafe, none
+
+# GNU functions and variables
+asprintf|function|GNU|GNU extension, not POSIX|glibc, musl, uClibc (needs _GNU_SOURCE)|snprintf with a computed buffer size|manual|Returns the length that would have been written; snprintf truncates instead.
+vasprintf|function|GNU|GNU extension, not POSIX|glibc, musl (needs _GNU_SOURCE)|vsnprintf into a sized buffer|manual|Same caveat as asprintf; needs a va_copy or a two-pass helper.
+getline|function|GNU|POSIX.1-2008 (originally GNU)|glibc, musl, FreeBSD, OpenBSD, NetBSD, DragonFly, illumos, macOS|fgets or a manually grown buffer|manual|Not available in C99-only or pre-2008 POSIX environments.
+getdelim|function|GNU|POSIX.1-2008 (originally GNU)|glibc, musl, FreeBSD, OpenBSD, NetBSD, DragonFly, illumos, macOS|manual delimiter scanner with getc or fread|manual|Not available in C99-only or pre-2008 POSIX environments.
+get_current_dir_name|function|GNU|GNU extension, not POSIX|glibc (needs _GNU_SOURCE)|getcwd with a caller-owned buffer|manual|The returned buffer is malloc'd and must be freed; getcwd(NULL, 0) is not portable either.
+error|function|GNU|GNU extension, not POSIX|glibc (error.h)|a small local error-reporting function built on fprintf and exit|manual|Prints the program name, optionally strerror(errnum), and exits when status is nonzero.
+error_at_line|function|GNU|GNU extension, not POSIX|glibc (error.h)|a local helper taking file and line arguments|manual|Prints file:line before the message; error_one_per_line changes duplicate handling.
+error_message_count|variable|GNU|GNU extension, not POSIX|glibc (error.h)||none|Global counter maintained by error.h.
+error_print_progname|variable|GNU|GNU extension, not POSIX|glibc (error.h)||none|Callback hook used by error.h.
+error_one_per_line|variable|GNU|GNU extension, not POSIX|glibc (error.h)||none|Suppresses repeated error_at_line output for the same location.
+strdupa|function|GNU|GNU extension, not POSIX|glibc, musl (needs _GNU_SOURCE)|malloc and free, or a fixed buffer with snprintf|unsafe|Expands to alloca; the copy is gone when the function returns.
+strndupa|function|GNU|GNU extension, not POSIX|glibc, musl (needs _GNU_SOURCE)|malloc and free, or a fixed buffer with snprintf|unsafe|Expands to alloca; the copy is gone when the function returns.
+canonicalize_file_name|function|GNU|GNU extension, not POSIX|glibc (needs _GNU_SOURCE)|realpath with a caller-provided PATH_MAX buffer|manual|Returns a malloc'd string; realpath with a non-NULL buffer is POSIX.
+getopt_long|function|GNU|GNU extension, not POSIX|glibc, musl, BSD libc, macOS (getopt.h)|POSIX getopt with short options only|manual|Long options are not part of POSIX getopt.
+getopt_long_only|function|GNU|GNU extension, not POSIX|glibc, musl, BSD libc, macOS (getopt.h)|POSIX getopt with short options only|manual|Long options are not part of POSIX getopt.
+argp_parse|function|GNU|GNU extension, not POSIX|glibc (argp.h)|getopt or a hand-written argument parser|manual|argp has no portable equivalent.
+program_invocation_name|variable|GNU|GNU extension, not POSIX|glibc (errno.h)|save argv[0] in main|manual|GNU libc specific; not in musl or the BSDs.
+program_invocation_short_name|variable|GNU|GNU extension, not POSIX|glibc (errno.h)|derive the basename of argv[0] in main|manual|GNU libc specific; not in musl or the BSDs.
+
+# GNU headers
+error.h|header|GNU|GNU-specific header|glibc, musl|implement a small local error-reporting function|manual|Declares error(), error_at_line() and a few globals.
+argp.h|header|GNU|GNU-specific header|glibc|getopt or a hand-written argument parser|manual|Requires glibc and usually _GNU_SOURCE.
+features.h|header|GNU|GNU-specific header|glibc, musl|do not include directly; use standard feature-test macros and the build system|manual|glibc internal header; other system headers include it for you.
+getopt.h|header|GNU|GNU-specific header (declares GNU getopt extensions)|glibc, musl, BSD libc|unistd.h for POSIX getopt, plus a local long-option parser|manual|POSIX getopt is declared in unistd.h.
+obstack.h|header|GNU|GNU-specific header|glibc, musl|malloc and realloc, or a local arena|manual|Stack-like allocation macros used by some GNU tools.
+malloc.h|header|GNU|non-standard header, not POSIX|glibc, musl (compatibility), some BSDs|stdlib.h|manual|Declares malloc_usable_size and other glibc extensions; not the old BSD malloc.h.
+byteswap.h|header|GNU|GNU extension, not POSIX|glibc, musl|small local byte-swap helpers or conditional __builtin_bswap|manual|bswap_16, bswap_32 and friends are glibc names.
+execinfo.h|header|GNU|GNU/BSD extension, not POSIX|glibc, FreeBSD, NetBSD, macOS|no portable replacement for backtraces|unsafe|Absent on musl, OpenBSD and illumos.
+
+# Linux interfaces
+epoll_create|function|Linux|Linux-specific, not POSIX|Linux 2.6+, glibc, musl|poll or kqueue behind a small event abstraction|manual|epoll has no POSIX equivalent; kqueue differs in details.
+epoll_create1|function|Linux|Linux-specific, not POSIX|Linux 2.6.27+, glibc, musl|poll or kqueue behind a small event abstraction|manual|epoll has no POSIX equivalent; kqueue differs in details.
+epoll_ctl|function|Linux|Linux-specific, not POSIX|Linux 2.6+, glibc, musl|poll or kqueue behind a small event abstraction|manual|epoll has no POSIX equivalent; kqueue differs in details.
+epoll_wait|function|Linux|Linux-specific, not POSIX|Linux 2.6+, glibc, musl|poll or kqueue behind a small event abstraction|manual|epoll has no POSIX equivalent; kqueue differs in details.
+epoll_pwait|function|Linux|Linux-specific, not POSIX|Linux 2.6.19+, glibc, musl|poll or kqueue behind a small event abstraction|manual|epoll has no POSIX equivalent; kqueue differs in details.
+epoll_pwait2|function|Linux|Linux-specific, not POSIX|Linux 5.11+, glibc 2.35+, musl|poll or kqueue behind a small event abstraction|manual|epoll has no POSIX equivalent; kqueue differs in details.
+signalfd|function|Linux|Linux-specific, not POSIX|Linux 2.6.22+, glibc, musl|a self-pipe plus sigaction|manual|signalfd4 is reached through signalfd on modern libc.
+eventfd|function|Linux|Linux-specific, not POSIX|Linux 2.6.22+, glibc, musl|a pipe used as an event counter|manual|eventfd_read and eventfd_write are glibc helpers.
+eventfd_read|function|Linux|Linux-specific, not POSIX|glibc (sys/eventfd.h), musl|a pipe used as an event counter|manual|glibc helper around eventfd.
+eventfd_write|function|Linux|Linux-specific, not POSIX|glibc (sys/eventfd.h), musl|a pipe used as an event counter|manual|glibc helper around eventfd.
+timerfd_create|function|Linux|Linux-specific, not POSIX|Linux 2.6.25+, glibc, musl|timer_create plus a self-pipe, or poll with a timeout|manual|timerfd_settime and timerfd_gettime go with it.
+timerfd_settime|function|Linux|Linux-specific, not POSIX|Linux 2.6.25+, glibc, musl|timer_create plus a self-pipe, or poll with a timeout|manual|Linux-specific.
+timerfd_gettime|function|Linux|Linux-specific, not POSIX|Linux 2.6.25+, glibc, musl|timer_create plus a self-pipe, or poll with a timeout|manual|Linux-specific.
+inotify_init|function|Linux|Linux-specific, not POSIX|Linux 2.6.13+, glibc, musl|kqueue (BSD/macOS) or polling behind an abstraction|manual|No POSIX file-change notification API.
+inotify_init1|function|Linux|Linux-specific, not POSIX|Linux 2.6.27+, glibc, musl|kqueue (BSD/macOS) or polling behind an abstraction|manual|No POSIX file-change notification API.
+inotify_add_watch|function|Linux|Linux-specific, not POSIX|Linux 2.6.13+, glibc, musl|kqueue (BSD/macOS) or polling behind an abstraction|manual|No POSIX file-change notification API.
+inotify_rm_watch|function|Linux|Linux-specific, not POSIX|Linux 2.6.13+, glibc, musl|kqueue (BSD/macOS) or polling behind an abstraction|manual|No POSIX file-change notification API.
+prctl|function|Linux|Linux-specific, not POSIX|Linux 2.1.57+, glibc, musl|setrlimit, sigaction or OS-specific code behind a wrapper|manual|Most options have no portable equivalent.
+gettid|function|Linux|Linux-specific, not POSIX|Linux 2.4.11+, glibc 2.30+, musl|pthread_self is not a kernel task id; use an OS-specific wrapper|unsafe|Older glibc needs syscall(SYS_gettid).
+memfd_create|function|Linux|Linux-specific, not POSIX|Linux 3.17+, glibc 2.27+, musl, FreeBSD 13+|mkstemp plus unlink, or shm_open|manual|The MFD_* flags are Linux-specific.
+pipe2|function|Linux|Linux-specific (also available on FreeBSD)|Linux 2.6.27+, glibc, musl, FreeBSD 10+|pipe followed by fcntl|manual|FreeBSD and some others provide it, but it is not POSIX.
+splice|function|Linux|Linux-specific, not POSIX|Linux 2.6.17+, glibc, musl|read and write loops|manual|No portable zero-copy equivalent.
+tee|function|Linux|Linux-specific, not POSIX|Linux 2.6.17+, glibc, musl|read and write loops|manual|No portable pipe-tee interface.
+fallocate|function|Linux|Linux-specific, not POSIX|Linux 2.6.23+, glibc, musl|write zeros, or posix_fallocate for portable allocation|manual|posix_fallocate preallocates but does not support the Linux mode flags.
+sched_setaffinity|function|Linux|Linux-specific, not POSIX|Linux 2.5.8+, glibc|no portable CPU affinity interface|unsafe|FreeBSD uses cpuset_setaffinity with different semantics.
+sched_getaffinity|function|Linux|Linux-specific, not POSIX|Linux 2.5.8+, glibc|sysconf(_SC_NPROCESSORS_ONLN) as a rough count|manual|Different semantics from CPU count.
+clone|function|Linux|Linux-specific, not POSIX|Linux 2.3.3+, glibc, musl|fork, pthread_create or posix_spawn|manual|Raw clone flags and stack handling are Linux-specific.
+sys/epoll.h|header|Linux|Linux-specific header|Linux libc headers|poll or kqueue behind an abstraction|manual|Linux only.
+sys/signalfd.h|header|Linux|Linux-specific header|Linux libc headers|a self-pipe plus sigaction|manual|Linux only.
+sys/eventfd.h|header|Linux|Linux-specific header|glibc, musl|a pipe used as an event counter|manual|Linux only.
+sys/timerfd.h|header|Linux|Linux-specific header|Linux libc headers|timer_create plus a self-pipe, or poll with a timeout|manual|Linux only.
+sys/inotify.h|header|Linux|Linux-specific header|Linux libc headers|kqueue or polling behind an abstraction|manual|Linux only.
+sys/prctl.h|header|Linux|Linux-specific header|Linux libc headers|OS-specific wrappers|manual|Linux only.
+sys/sysinfo.h|header|Linux|Linux-specific header|glibc, musl|sysconf or sysctl per platform|manual|Linux only.
+linux/|header-prefix|Linux|Linux-specific kernel headers|Linux kernel headers|wrap per-OS implementations|manual|Direct kernel headers are not available on non-Linux systems.
+
+# compiler extensions
+__attribute__|extension|compiler|GCC/Clang extension, not ISO C|GCC, Clang, some other compilers|remove it or hide it behind a portability macro|manual|Attributes such as packed and aligned change layout, not just diagnostics.
+__attribute|extension|compiler|GCC/Clang extension, not ISO C|GCC, Clang|remove it or hide it behind a portability macro|manual|Alternate spelling of __attribute__.
+__typeof__|extension|GNU|GNU extension, not ISO C (C23 has typeof)|GCC, Clang, other compilers in GNU mode|spell out the type, or use _Generic in C11|manual|Requires a following parenthesis.
+typeof|extension|GNU|GNU extension, standardized in C23|GCC, Clang in GNU mode or C23|spell out the type|manual|In C11 mode it can collide with a user identifier named typeof.
+__alignof__|extension|GNU|GNU extension, not ISO C (C11 has _Alignof)|GCC, Clang|_Alignof from stdalign.h or the C11 keyword|manual|Requires a following parenthesis.
+__alignof|extension|GNU|GNU extension, not ISO C (C11 has _Alignof)|GCC, Clang|_Alignof from stdalign.h or the C11 keyword|manual|Requires a following parenthesis.
+__auto_type|keyword|GNU|GNU extension, not ISO C|GCC, Clang|spell out the type|manual|Only valid for simple variable declarations.
+__label__|keyword|GNU|GNU extension, not ISO C|GCC, Clang|a helper function, or standard goto labels|manual|Declares labels local to a statement expression.
+__extension__|keyword|compiler|GCC/Clang extension|GCC, Clang|remove it once the guarded construct has a portable replacement|manual|Suppresses pedantic warnings; it has no runtime effect.
+__builtin_expect|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang, some other compilers|plain expression; the branch hint is dropped|auto|Only a hint: __builtin_expect(expr, c) evaluates to expr. The replacement keeps side effects and value.
+__builtin_expect_with_probability|builtin|compiler|GCC/Clang extension, not ISO C|GCC 9+, Clang|plain expression; the branch hint is dropped|manual|Same semantics as __builtin_expect but a different call shape.
+__builtin_unreachable|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang, some other compilers|abort(), or a per-compiler macro|unsafe|Reaching it is undefined behavior; there is no portable spelling.
+__builtin_constant_p|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang|restructure with macros or C11 _Generic|manual|The result can differ between compilers and optimization levels.
+__builtin_types_compatible_p|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang|_Generic (C11)|manual|GNU-specific type introspection.
+__builtin_offsetof|builtin|compiler|GCC extension; offsetof is ISO C|GCC, Clang|offsetof from stddef.h|manual|The standard macro is portable.
+__builtin_bswap16|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang|manual shifts, or htobe16 / le16toh family|manual|Endian conversion macros are POSIX/BSD, not ISO C either.
+__builtin_bswap32|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang|manual shifts, or htobe32 / le32toh family|manual|Endian conversion macros are POSIX/BSD, not ISO C either.
+__builtin_bswap64|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang|manual shifts, or htobe64 / le64toh family|manual|Endian conversion macros are POSIX/BSD, not ISO C either.
+__asm__|keyword|compiler|GNU extension, not ISO C|GCC, Clang|no portable equivalent|unsafe|Inline assembly.
+__asm|keyword|compiler|GNU extension, not ISO C|GCC, Clang|no portable equivalent|unsafe|Alternate spelling of __asm__.
+asm|extension|compiler|GNU extension, not ISO C|GCC, Clang in GNU mode|no portable equivalent|unsafe|Requires a following parenthesis; asm volatile (...) is not matched.
+__inline__|keyword|GNU|GNU alternative keyword|GCC, Clang|inline (C99) after checking linkage expectations|manual|GNU inline and C99 inline have different linkage rules.
+__inline|keyword|GNU|GNU alternative keyword|GCC, Clang|inline (C99) after checking linkage expectations|manual|GNU inline and C99 inline have different linkage rules.
+__restrict__|keyword|GNU|GNU alternative keyword|GCC, Clang|restrict (C99)|manual|No runtime difference, but C89 compilers reject restrict.
+__restrict|keyword|GNU|GNU alternative keyword|GCC, Clang|restrict (C99)|manual|No runtime difference, but C89 compilers reject restrict.
+__const__|keyword|GNU|GNU alternative keyword|GCC, Clang|const|manual|Alternate spelling kept for old compilers.
+__const|keyword|GNU|GNU alternative keyword|GCC, Clang|const|manual|Alternate spelling kept for old compilers.
+__volatile__|keyword|GNU|GNU alternative keyword|GCC, Clang|volatile|manual|Alternate spelling kept for old compilers.
+__volatile|keyword|GNU|GNU alternative keyword|GCC, Clang|volatile|manual|Alternate spelling kept for old compilers.
+__signed__|keyword|GNU|GNU alternative keyword|GCC, Clang|signed|manual|Alternate spelling kept for old compilers.
+__signed|keyword|GNU|GNU alternative keyword|GCC, Clang|signed|manual|Alternate spelling kept for old compilers.
+__thread|keyword|GNU|GNU extension; C11 has _Thread_local|GCC, Clang|_Thread_local (C11) or pthread thread-specific data|manual|Thread-local storage exists in C11, but keywords are not interchangeable with C89 toolchains.
+__FUNCTION__|keyword|GNU|GNU extension; C99 has __func__|GCC, Clang, many other compilers|__func__ (C99)|manual|__func__ is standard and has the same value.
+__PRETTY_FUNCTION__|keyword|GNU|GNU extension, not ISO C|GCC, Clang|__func__ (C99)|manual|In C it may include more than the function name depending on the compiler.
+statement expression|syntax|GNU|GNU extension, not ISO C|GCC, Clang|extract into a helper function or rewrite as a comma expression|manual|A ({ ... }) block used as an expression.
+
+# BSD interfaces
+strlcpy|function|BSD|BSD extension, not POSIX|OpenBSD, FreeBSD, NetBSD, DragonFly, macOS, glibc 2.38+|snprintf or a manual copy with an explicit truncation check|manual|Missing on older Linux systems, musl and illumos.
+strlcat|function|BSD|BSD extension, not POSIX|OpenBSD, FreeBSD, NetBSD, DragonFly, macOS, glibc 2.38+|snprintf plus manual append|manual|Missing on older Linux systems, musl and illumos.
+err|function|BSD|BSD extension, not POSIX|BSD libc, macOS, glibc, musl|a small local helper around fprintf and exit|manual|The err.h interface is also present in glibc, which hides the portability problem on Linux.
+errx|function|BSD|BSD extension, not POSIX|BSD libc, macOS, glibc, musl|a small local helper around fprintf and exit|manual|Same caveat as err().
+warn|function|BSD|BSD extension, not POSIX|BSD libc, macOS, glibc, musl|a small local helper around fprintf|manual|Same caveat as err().
+warnx|function|BSD|BSD extension, not POSIX|BSD libc, macOS, glibc, musl|a small local helper around fprintf|manual|Same caveat as err().
+arc4random|function|BSD|BSD extension, not POSIX|OpenBSD, FreeBSD, NetBSD, DragonFly, macOS, glibc 2.36+|getrandom or /dev/urandom with manual error handling|manual|Not guaranteed on musl or older Linux systems.
+arc4random_uniform|function|BSD|BSD extension, not POSIX|OpenBSD, FreeBSD, NetBSD, DragonFly, macOS, glibc 2.36+|rejection sampling over getrandom or /dev/urandom|manual|Not guaranteed on musl or older Linux systems.
+getprogname|function|BSD|BSD extension, not POSIX|BSD libc, macOS|save argv[0] in main and take its basename|manual|Not in glibc or musl.
+setprogname|function|BSD|BSD extension, not POSIX|BSD libc, macOS|save argv[0] in main|manual|Not in glibc or musl.
+fgetln|function|BSD|BSD extension, not POSIX|BSD libc, macOS|getline (POSIX.1-2008) or fgets|manual|The result is not NUL-terminated and getline allocates memory.
+strmode|function|BSD|BSD extension, not POSIX|BSD libc, macOS|format the mode bits by hand|manual|BSD-only mode string format.
+kqueue|function|BSD|BSD-specific, not POSIX|FreeBSD, OpenBSD, NetBSD, DragonFly, macOS|poll, or a per-platform event abstraction|manual|No POSIX equivalent.
+kevent|function|BSD|BSD-specific, not POSIX|FreeBSD, OpenBSD, NetBSD, DragonFly, macOS|poll, or a per-platform event abstraction|manual|No POSIX equivalent.
+pledge|function|BSD|OpenBSD-specific, not POSIX|OpenBSD|no portable equivalent; use OS-specific sandboxing behind a wrapper|unsafe|Restricts system calls after the call.
+unveil|function|BSD|OpenBSD-specific, not POSIX|OpenBSD|no portable equivalent; use OS-specific path restrictions behind a wrapper|unsafe|OpenBSD-only filesystem visibility control.
+sys/event.h|header|BSD|BSD-specific header|FreeBSD, OpenBSD, NetBSD, DragonFly, macOS|poll.h, or an abstraction over epoll and kqueue|manual|kqueue interface.
+sys/queue.h|header|BSD|BSD extension header|glibc, musl, BSD libc, macOS|define the few list macros you need locally|manual|Not POSIX, but common on Linux too.
+err.h|header|BSD|BSD extension header|BSD libc, macOS, glibc, musl|implement a small local error-reporting helper|manual|Present in glibc, so Linux builds succeed while others fail.
+
+# POSIX interfaces (reported, but not counted as portability problems)
+strdup|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS|malloc plus memcpy|manual|Not ISO C, but available on essentially every modern Unix.
+strndup|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS|malloc plus memcpy|manual|Not ISO C, but available on essentially every modern Unix.
+getopt|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|Declared in unistd.h; getopt.h adds GNU extensions.
+popen|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+pclose|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+fileno|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+mmap|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+munmap|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+realpath|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS||none|POSIX requires a caller-provided buffer; realpath(path, NULL) is an extension.
+clock_gettime|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS 10.12+||none|Older macOS needs a compatibility shim.
+nanosleep|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sigaction|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+poll|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+pipe|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+fork|function|POSIX|POSIX|POSIX systems, glibc, musl, BSD libc, macOS||none|
+strcasecmp|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS||none|Declared in strings.h.
+strtok_r|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS||none|
+posix_memalign|function|POSIX|POSIX.1-2008|POSIX systems, glibc, musl, BSD libc, macOS||none|
+
+# POSIX headers (reported, but not counted as portability problems)
+unistd.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+fcntl.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/types.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/stat.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/wait.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/socket.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+netinet/in.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+arpa/inet.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+dirent.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+termios.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+poll.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/select.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/ioctl.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+pthread.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+dlfcn.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/mman.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/time.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/resource.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/uio.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+sys/un.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+netdb.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+grp.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+pwd.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+utime.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+libgen.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
+strings.h|header|POSIX|POSIX header|POSIX systems, glibc, musl, BSD libc, macOS||none|
