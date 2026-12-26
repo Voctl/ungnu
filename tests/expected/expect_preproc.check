@@ -1,0 +1,4 @@
+tests/cases/expect_preproc.c:3: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: unavailable (pattern not matched)

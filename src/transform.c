@@ -75,7 +75,9 @@ static int make_expect(const char *src, const struct token *toks, int ntok,
 	for (j = open + 1; j < close; j++) {
 		enum tok_type type = toks[j].type;
 
-		if (type == TOK_COMMENT || type == TOK_DIRECTIVE)
+		if (type == TOK_DIRECTIVE)
+			return 0;
+		if (type == TOK_COMMENT)
 			continue;
 		if (tok_eq_str(src, &toks[j], "(") ||
 		    tok_eq_str(src, &toks[j], "[") ||
@@ -330,8 +332,13 @@ int write_file_atomic(const char *path, const char *data, size_t len,
 		return -1;
 	}
 
-	tmp = xmalloc(strlen(use) + sizeof(".ungnu.XXXXXX"));
-	sprintf(tmp, "%s.ungnu.XXXXXX", use);
+	{
+		size_t ulen = strlen(use);
+
+		tmp = xmalloc(ulen + sizeof(".ungnu.XXXXXX"));
+		memcpy(tmp, use, ulen);
+		memcpy(tmp + ulen, ".ungnu.XXXXXX", sizeof(".ungnu.XXXXXX"));
+	}
 	fd = mkstemp(tmp);
 	if (fd < 0) {
 		snprintf(err, errsz, "%s", strerror(errno));

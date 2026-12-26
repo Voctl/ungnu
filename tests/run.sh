@@ -146,6 +146,7 @@ check_case false_positives false_positives.c 0
 check_case clean clean.c 0
 check_case transform_expect transform_expect.c 1
 check_case guarded.h guarded.h 1
+check_case expect_preproc expect_preproc.c 1
 
 error_case invalid_unterminated_comment invalid_unterminated_comment.c
 error_case invalid_unterminated_string invalid_unterminated_string.c
@@ -154,6 +155,16 @@ error_case invalid_char invalid_char.c
 transform_case transform_expect transform_expect.c transform_expect.fixed.c transform_expect.diff
 transform_case conditionals conditionals.c conditionals.fixed.c conditionals.diff
 transform_case guarded guarded.h guarded.fixed.h guarded.diff
+
+# a call containing preprocessor directives is reported but never rewritten
+cp "$CASES/expect_preproc.c" "$OUT/expect_preproc.fix"
+if "$UNGNU" --fix "$OUT/expect_preproc.fix" > "$OUT/expect_preproc.out" 2>&1 &&
+   [ ! -s "$OUT/expect_preproc.out" ] &&
+   cmp -s "$CASES/expect_preproc.c" "$OUT/expect_preproc.fix"; then
+	ok
+else
+	bad "expect_preproc: --fix rewrote a call containing directives"
+fi
 
 # report output
 "$UNGNU" --report "$CASES/report.c" > "$OUT/report.report" 2> "$OUT/report.err"

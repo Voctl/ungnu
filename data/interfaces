@@ -81,7 +81,7 @@ __alignof|extension|GNU|GNU extension, not ISO C (C11 has _Alignof)|GCC, Clang|_
 __auto_type|keyword|GNU|GNU extension, not ISO C|GCC, Clang|spell out the type|manual|Only valid for simple variable declarations.
 __label__|keyword|GNU|GNU extension, not ISO C|GCC, Clang|a helper function, or standard goto labels|manual|Declares labels local to a statement expression.
 __extension__|keyword|compiler|GCC/Clang extension|GCC, Clang|remove it once the guarded construct has a portable replacement|manual|Suppresses pedantic warnings; it has no runtime effect.
-__builtin_expect|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang, some other compilers|plain expression; the branch hint is dropped|auto|Only a hint: __builtin_expect(expr, c) evaluates to expr. The replacement keeps side effects and value.
+__builtin_expect|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang, some other compilers|((long)(expr)); the branch hint is dropped|auto|GCC and Clang give it type long and do not evaluate the second argument; the rewrite keeps both properties.
 __builtin_expect_with_probability|builtin|compiler|GCC/Clang extension, not ISO C|GCC 9+, Clang|plain expression; the branch hint is dropped|manual|Same semantics as __builtin_expect but a different call shape.
 __builtin_unreachable|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang, some other compilers|abort(), or a per-compiler macro|unsafe|Reaching it is undefined behavior; there is no portable spelling.
 __builtin_constant_p|builtin|compiler|GCC/Clang extension, not ISO C|GCC, Clang|restructure with macros or C11 _Generic|manual|The result can differ between compilers and optimization levels.

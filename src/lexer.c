@@ -356,6 +356,7 @@ int lex(const char *src, size_t len, struct token **out, int *nout,
 						 q == '"' ? "string" : "character");
 					goto fail;
 				}
+				lx.at_bol = 0;
 				emit(&toks, &ntok, &cap,
 				     q == '"' ? TOK_STRING : TOK_CHAR,
 				     start, lx.pos, line, col);
@@ -379,6 +380,7 @@ int lex(const char *src, size_t len, struct token **out, int *nout,
 					 line, c == '"' ? "string" : "character");
 				goto fail;
 			}
+			lx.at_bol = 0;
 			emit(&toks, &ntok, &cap, c == '"' ? TOK_STRING : TOK_CHAR,
 			     start, lx.pos, line, col);
 			continue;
