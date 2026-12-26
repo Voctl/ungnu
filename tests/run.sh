@@ -136,6 +136,7 @@ transform_case() {
 
 check_case gnu_functions gnu_functions.c 1
 check_case gnu_headers gnu_headers.c 1
+check_case bsd_extensions bsd_extensions.c 1
 check_case posix posix.c 0
 check_case linux linux.c 1
 check_case comments_strings comments_strings.c 0

@@ -1,0 +1,174 @@
+tests/cases/bsd_extensions.c:1: BSD header: err.h
+  portability: BSD extension header
+  suggestion: implement a small local error-reporting helper
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:2: BSD header: sys/queue.h
+  portability: BSD extension header
+  suggestion: define the few list macros you need locally
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:3: BSD header: sys/event.h
+  portability: BSD-specific header
+  suggestion: poll.h, or an abstraction over epoll and kqueue
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:10: BSD interface: kqueue
+  portability: BSD-specific, not POSIX
+  suggestion: poll, or a per-platform event abstraction
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:11: BSD interface: kevent
+  portability: BSD-specific, not POSIX
+  suggestion: poll, or a per-platform event abstraction
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:12: BSD interface: fgetln
+  portability: BSD extension, not POSIX
+  suggestion: getline (POSIX.1-2008) or fgets
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:13: BSD interface: pledge
+  portability: OpenBSD-specific, not POSIX
+  suggestion: no portable equivalent; use OS-specific sandboxing behind a wrapper
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:14: BSD interface: unveil
+  portability: OpenBSD-specific, not POSIX
+  suggestion: no portable equivalent; use OS-specific path restrictions behind a wrapper
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:16: BSD interface: strlcpy
+  portability: BSD extension, not POSIX
+  suggestion: snprintf or a manual copy with an explicit truncation check
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:17: BSD interface: strlcat
+  portability: BSD extension, not POSIX
+  suggestion: snprintf plus manual append
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:18: BSD interface: arc4random
+  portability: BSD extension, not POSIX
+  suggestion: getrandom or /dev/urandom with manual error handling
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:19: BSD interface: arc4random_uniform
+  portability: BSD extension, not POSIX
+  suggestion: rejection sampling over getrandom or /dev/urandom
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:20: BSD interface: strmode
+  portability: BSD extension, not POSIX
+  suggestion: format the mode bits by hand
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:21: BSD interface: setprogname
+  portability: BSD extension, not POSIX
+  suggestion: save argv[0] in main
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:22: BSD interface: getprogname
+  portability: BSD extension, not POSIX
+  suggestion: save argv[0] in main and take its basename
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:23: BSD interface: warn
+  portability: BSD extension, not POSIX
+  suggestion: a small local helper around fprintf
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:24: BSD interface: warnx
+  portability: BSD extension, not POSIX
+  suggestion: a small local helper around fprintf
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:25: BSD interface: err
+  portability: BSD extension, not POSIX
+  suggestion: a small local helper around fprintf and exit
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:26: BSD interface: errx
+  portability: BSD extension, not POSIX
+  suggestion: a small local helper around fprintf and exit
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:37: GNU extension: statement expression
+  portability: GNU extension, not ISO C
+  suggestion: extract into a helper function or rewrite as a comma expression
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:38: GNU extension: typeof
+  portability: GNU extension, standardized in C23
+  suggestion: spell out the type
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:38: compiler builtin: __builtin_expect
+  portability: GCC/Clang extension, not ISO C
+  suggestion: ((long)(expr)); the branch hint is dropped
+  automatic replacement: available (--fix)
+
+tests/cases/bsd_extensions.c:39: compiler extension: __attribute__
+  portability: GCC/Clang extension, not ISO C
+  suggestion: remove it or hide it behind a portability macro
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:40: compiler builtin: __builtin_constant_p
+  portability: GCC/Clang extension, not ISO C
+  suggestion: restructure with macros or C11 _Generic
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:41: compiler builtin: __builtin_expect_with_probability
+  portability: GCC/Clang extension, not ISO C
+  suggestion: plain expression; the branch hint is dropped
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:42: compiler builtin: __builtin_types_compatible_p
+  portability: GCC/Clang extension, not ISO C
+  suggestion: _Generic (C11)
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:42: GNU extension: typeof
+  portability: GNU extension, standardized in C23
+  suggestion: spell out the type
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:43: compiler builtin: __builtin_bswap32
+  portability: GCC/Clang extension, not ISO C
+  suggestion: manual shifts, or htobe32 / le32toh family
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:44: compiler builtin: __builtin_offsetof
+  portability: GCC extension; offsetof is ISO C
+  suggestion: offsetof from stddef.h
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:47: compiler extension: __asm__
+  portability: GNU extension, not ISO C
+  suggestion: no portable equivalent
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:48: compiler extension: asm
+  portability: GNU extension, not ISO C
+  suggestion: no portable equivalent
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:49: compiler extension: __extension__
+  portability: GCC/Clang extension
+  suggestion: remove it once the guarded construct has a portable replacement
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:50: GNU extension: __auto_type
+  portability: GNU extension, not ISO C
+  suggestion: spell out the type
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:51: GNU extension: __restrict
+  portability: GNU alternative keyword
+  suggestion: restrict (C99)
+  automatic replacement: unavailable
+
+tests/cases/bsd_extensions.c:56: GNU extension: __alignof__
+  portability: GNU extension, not ISO C (C11 has _Alignof)
+  suggestion: _Alignof from stdalign.h or the C11 keyword
+  automatic replacement: unavailable
