@@ -21,6 +21,7 @@ static void add_finding(struct analysis *a, int *cap, const struct iface *ifc,
 	f->tok = tokidx;
 	f->end_tok = endtok;
 	f->conditional = 0;
+	f->transform_ok = 0;
 }
 
 static int is_call(const char *src, const struct token *toks, int ntok, int i,

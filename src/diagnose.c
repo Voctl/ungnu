@@ -87,12 +87,14 @@ void print_check(const char *path, const struct analysis *a)
 		printf("%s:%d: %s: %s\n", path, f->line, label(ifc), f->name);
 		printf("  portability: %s\n", ifc->standard);
 		printf("  suggestion: %s\n", suggestion);
-		if (ifc->safety == SAFETY_AUTO && !f->conditional)
-			puts("  automatic replacement: available (--fix)");
-		else if (ifc->safety == SAFETY_AUTO)
-			puts("  automatic replacement: unavailable (conditional compilation)");
-		else
+		if (ifc->safety != SAFETY_AUTO)
 			puts("  automatic replacement: unavailable");
+		else if (f->conditional)
+			puts("  automatic replacement: unavailable (conditional compilation)");
+		else if (f->transform_ok)
+			puts("  automatic replacement: available (--fix)");
+		else
+			puts("  automatic replacement: unavailable (pattern not matched)");
 		if (f->conditional)
 			puts("  context: conditional compilation");
 	}

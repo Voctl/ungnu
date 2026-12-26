@@ -1,13 +1,13 @@
 #include "ungnu.h"
 #include <stdlib.h>
-#include <string.h>
 
 static int run_file(const char *path, const struct db *db, enum mode mode,
 		    int *had_issue)
 {
 	struct analysis a;
-	char err[256], *src;
-	size_t len;
+	struct edits ed;
+	char err[256], *src, *dst = NULL;
+	size_t len, dstlen = 0;
 	int rc = 0;
 
 	if (read_file(path, &src, &len, err, sizeof(err)) < 0) {
@@ -19,6 +19,7 @@ static int run_file(const char *path, const struct db *db, enum mode mode,
 		free(src);
 		return 2;
 	}
+	build_edits(src, &a, &ed);
 
 	if (mode == MODE_CHECK) {
 		print_check(path, &a);
@@ -26,12 +27,19 @@ static int run_file(const char *path, const struct db *db, enum mode mode,
 			*had_issue = 1;
 	} else if (mode == MODE_REPORT) {
 		print_report(path, &a);
-	} else {
-		fprintf(stderr, "ungnu: %s: transformations are not implemented yet\n",
-			path);
-		rc = 2;
+	} else if (ed.n > 0) {
+		dst = apply_edits(src, len, &ed, &dstlen);
+		if (mode == MODE_DIFF) {
+			print_diff(path, src, len, dst, dstlen, &ed);
+		} else if (write_file_atomic(path, dst, dstlen, err,
+					     sizeof(err)) < 0) {
+			fprintf(stderr, "ungnu: %s: %s\n", path, err);
+			rc = 2;
+		}
+		free(dst);
 	}
 
+	edits_free(&ed);
 	analysis_free(&a);
 	free(src);
 	return rc;

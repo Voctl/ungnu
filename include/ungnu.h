@@ -148,6 +148,18 @@ struct finding {
 	int tok;
 	int end_tok;
 	int conditional;
+	int transform_ok;
+};
+
+struct edit {
+	size_t start;
+	size_t end;
+	char *text;
+};
+
+struct edits {
+	struct edit *v;
+	int n;
 };
 
 struct analysis {
@@ -163,6 +175,15 @@ void analysis_free(struct analysis *a);
 int analysis_issue_count(const struct analysis *a);
 void print_check(const char *path, const struct analysis *a);
 void print_report(const char *path, const struct analysis *a);
+
+void build_edits(const char *src, struct analysis *a, struct edits *out);
+void edits_free(struct edits *e);
+char *apply_edits(const char *src, size_t len, const struct edits *e,
+		  size_t *outlen);
+int write_file_atomic(const char *path, const char *data, size_t len,
+		      char *err, size_t errsz);
+void print_diff(const char *path, const char *old, size_t oldlen,
+		const char *new, size_t newlen, const struct edits *e);
 
 int parse_args(int argc, char **argv, struct options *opt);
 void usage(FILE *out);
