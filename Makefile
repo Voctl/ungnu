@@ -7,7 +7,7 @@ PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share/ungnu
 
-SRC = src/main.c src/args.c
+SRC = src/main.c src/args.c src/util.c src/lexer.c
 OBJ = $(SRC:.c=.o)
 
 all: ungnu
