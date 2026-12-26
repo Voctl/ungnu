@@ -1,4 +1,5 @@
 #include "ungnu.h"
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -32,6 +33,43 @@ char *xstrdup(const char *s)
 
 	memcpy(p, s, n);
 	return p;
+}
+
+int read_file(const char *path, char **data, size_t *len, char *err,
+	      size_t errsz)
+{
+	FILE *f = fopen(path, "rb");
+	size_t cap = 65536, n = 0;
+	char *buf;
+
+	if (!f) {
+		snprintf(err, errsz, "%s", strerror(errno));
+		return -1;
+	}
+	buf = xmalloc(cap);
+	for (;;) {
+		size_t got;
+
+		if (n + 1 >= cap) {
+			cap *= 2;
+			buf = xrealloc(buf, cap);
+		}
+		got = fread(buf + n, 1, cap - n - 1, f);
+		n += got;
+		if (got == 0)
+			break;
+	}
+	if (ferror(f)) {
+		snprintf(err, errsz, "read error: %s", strerror(errno));
+		free(buf);
+		fclose(f);
+		return -1;
+	}
+	fclose(f);
+	buf[n] = '\0';
+	*data = buf;
+	*len = n;
+	return 0;
 }
 
 int tok_copy(const char *src, const struct token *t, char *buf, size_t sz)

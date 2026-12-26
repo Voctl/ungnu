@@ -8,7 +8,7 @@ DATADIR ?= $(PREFIX)/share/ungnu
 CPPFLAGS += -Iinclude -DUNGNU_DATADIR=\"$(DATADIR)\"
 
 SRC = src/main.c src/args.c src/util.c src/lexer.c src/database.c \
-	src/parser.c src/analyze.c
+	src/parser.c src/analyze.c src/diagnose.c
 OBJ = $(SRC:.c=.o)
 
 all: ungnu

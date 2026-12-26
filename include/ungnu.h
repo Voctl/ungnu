@@ -25,6 +25,8 @@ struct options {
 void *xmalloc(size_t n);
 void *xrealloc(void *p, size_t n);
 char *xstrdup(const char *s);
+int read_file(const char *path, char **data, size_t *len, char *err,
+	      size_t errsz);
 
 struct strset {
 	char **v;
@@ -158,6 +160,9 @@ struct analysis {
 int analyze(const char *src, size_t len, const struct db *db,
 	    struct analysis *out, char *err, size_t errsz);
 void analysis_free(struct analysis *a);
+int analysis_issue_count(const struct analysis *a);
+void print_check(const char *path, const struct analysis *a);
+void print_report(const char *path, const struct analysis *a);
 
 int parse_args(int argc, char **argv, struct options *opt);
 void usage(FILE *out);
