@@ -1,3 +1,0 @@
-# Unified diff fixtures carry a leading space on context lines, including
-# blank ones. That is diff syntax, not accidental whitespace.
-tests/expected/*.diff whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
