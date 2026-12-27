@@ -1,0 +1,99 @@
+ungnu
+
+ungnu reads C source files token by token and reports uses of GNU, Linux,
+BSD, compiler-extension and POSIX interfaces. Interface data and
+suggestions live in data/interfaces.
+
+Automatic rewriting is narrow. Only __builtin_expect calls are rewritten,
+and only when the second argument is a plain constant expression and the
+call is outside conditional compilation. Everything else is reported and
+left alone.
+
+
+BUILDING
+
+    make
+    make test
+    make install
+
+The build needs a C11 compiler and a POSIX-like system. The default
+compiler is cc. Override CC, CFLAGS, PREFIX, DESTDIR or DATADIR on the
+make command line:
+
+    make CC=clang
+    make PREFIX=$HOME/.local install
+
+make install installs the binary under $(PREFIX)/bin and the database
+under $(DATADIR). At runtime the database is loaded from $UNGNU_DB if it
+is set and non-empty, otherwise data/interfaces in the current directory,
+otherwise the compiled-in path $(DATADIR)/interfaces.
+
+make test runs tests/run.sh with sh. It uses diff, cmp and cksum, and uses
+patch if it is installed.
+
+
+USAGE
+
+    ungnu --check file...
+    ungnu --report file...
+    ungnu --diff file...
+    ungnu --fix file...
+    ungnu --help
+    ungnu --version
+
+Options may appear before or after file names. Use -- before file names
+that begin with -. Exactly one action is required.
+
+--check prints each finding with its portability note, suggestion and
+automatic-replacement status. The exit status is 1 if any finding counts
+as a portability issue and 0 otherwise. POSIX entries are printed but do
+not count as issues.
+
+--report prints findings with the database fields and a summary by origin.
+It exits 0 unless an error occurs.
+
+--diff prints a unified diff of the automatic rewrites. --fix applies them
+in place and prints nothing on success. If there is nothing to rewrite,
+--diff prints nothing and --fix leaves the file untouched.
+
+Usage, database, lexer and I/O errors exit 2. Files are processed in order;
+a source-file error in one file does not stop later files.
+
+
+DATABASE
+
+data/interfaces has one pipe-delimited entry per line:
+
+    name|kind|origin|standard|availability|suggestion|safety|notes
+
+Leading and trailing whitespace is stripped from each field. Blank lines
+and lines whose first non-whitespace character is # are ignored. There is
+no quoting or escaping. Fields are matched case-sensitively. The first
+matching entry in the file wins, and an exact header match beats a header
+prefix match.
+
+The kind field is one of function, builtin, extension, keyword, variable,
+syntax, header or header-prefix. The origin field is one of GNU, Linux,
+compiler, POSIX, BSD or ISO. The safety field is one of none, manual,
+unsafe or auto; only __builtin_expect actually has an automatic rewrite.
+
+Adding an entry needs no rebuild. Point UNGNU_DB at the edited file, or
+replace data/interfaces in the working directory.
+
+
+LIMITS
+
+There is no preprocessor. Includes are not followed, macros are not
+expanded and all #if branches are scanned. Findings inside conditional
+regions are marked and never rewritten, except inside a recognized
+whole-file include guard. Only angle-bracket includes are checked,
+function-like macro bodies are not scanned, and unknown names are ignored.
+
+--fix replaces the file through a temporary file in the same directory and
+a rename. Symlinks are followed and kept. File ownership and other
+metadata are not preserved. Only Linux has been tested, with GCC and Clang.
+
+
+LICENSE
+
+BSD-2-Clause. See LICENSE.
