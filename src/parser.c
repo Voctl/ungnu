@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <string.h>
 
+/* whitespace and comments between # and the directive body */
 static const char *skip_space(const char *p, const char *end)
 {
 	for (;;) {
@@ -26,6 +27,7 @@ static const char *skip_space(const char *p, const char *end)
 	return p;
 }
 
+/* returns 0 if the identifier didn't fit in the output buffer */
 static int read_ident(const char **pp, const char *end, char *out, size_t sz)
 {
 	const char *p = *pp;
@@ -149,6 +151,9 @@ int match_paren(const char *src, const struct token *toks, int ntok, int open)
 	return -1;
 }
 
+/* local functions hide the name everywhere in the file, not just inside
+ * their body. top-level ident (...) { is all we look for; K&R and attributes
+ * slip through, but that's fine for a heuristic. */
 void find_local_defs(const char *src, const struct token *toks, int ntok,
 		     struct strset *defs)
 {

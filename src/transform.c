@@ -19,6 +19,7 @@ struct cand {
 	int has_body;
 };
 
+/* extra outer parens keep sizeof((long)(x)) the same size as sizeof(call) */
 static char *wrap_expect(const char *body, size_t n)
 {
 	static const char pre[] = "((long)(";
@@ -75,6 +76,7 @@ static int make_expect(const char *src, const struct token *toks, int ntok,
 	if (match_paren(src, toks, ntok, open) != close)
 		return 0;
 
+	/* only top-level commas count; () [] {} inside the args are skipped */
 	for (j = open + 1; j < close; j++) {
 		enum tok_type type = toks[j].type;
 
@@ -170,6 +172,9 @@ void build_edits(const char *src, struct analysis *a, struct edits *out)
 	acc = xmalloc((size_t)ncand * sizeof(*acc));
 	alive = xmalloc((size_t)ncand * sizeof(*alive));
 
+	/* shortest span first. edits inside this call's first argument get
+	 * folded into the replacement text; anything that overlaps in a weird
+	 * way kills the outer call so we never produce garbage. */
 	for (i = 0; i < ncand; i++) {
 		struct cand *c = &cands[i];
 		struct edit *inside = NULL;
@@ -312,6 +317,7 @@ int write_file_atomic(const char *path, const char *data, size_t len,
 	const char *use = path;
 	int fd = -1, rc = -1;
 
+	/* follow symlinks, but replace the target so the link stays a link */
 	if (lstat(path, &lst) < 0) {
 		snprintf(err, errsz, "%s", strerror(errno));
 		return -1;
@@ -342,6 +348,7 @@ int write_file_atomic(const char *path, const char *data, size_t len,
 		memcpy(tmp, use, ulen);
 		memcpy(tmp + ulen, ".ungnu.XXXXXX", sizeof(".ungnu.XXXXXX"));
 	}
+	/* temp file has to be next to the target for rename(2) to work */
 	fd = mkstemp(tmp);
 	if (fd < 0) {
 		snprintf(err, errsz, "%s", strerror(errno));
@@ -456,6 +463,8 @@ void print_diff(const char *path, const char *old, size_t oldlen,
 	nl0 = xmalloc((size_t)e->n * sizeof(*nl0));
 	nl1 = xmalloc((size_t)e->n * sizeof(*nl1));
 
+	/* shift keeps new line numbers aligned after earlier edits changed
+	 * the byte length of the file */
 	for (i = 0; i < e->n; i++) {
 		long long ns = (long long)e->v[i].start + shift;
 		long long ne = ns + (long long)strlen(e->v[i].text);
@@ -482,6 +491,7 @@ void print_diff(const char *path, const char *old, size_t oldlen,
 		ne = nl1[i] + (oe - ol1[i]);
 		if (ne > nnew)
 			ne = nnew;
+		/* hunks whose 3-line context touches get merged */
 		if (nh > 0 && os <= h[nh - 1].oe) {
 			if (oe > h[nh - 1].oe)
 				h[nh - 1].oe = oe;

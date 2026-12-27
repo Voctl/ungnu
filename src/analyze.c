@@ -56,6 +56,8 @@ int analyze(const char *src, size_t len, const struct db *db,
 
 	find_local_defs(src, a.toks, a.ntoks, &local);
 
+	/* whole-file include guard: first non-comment token is #ifndef NAME
+	 * and its matching #endif ends up as the last real token. */
 	depth = xmalloc((size_t)a.ntoks);
 	for (i = 0; i < a.ntoks && a.toks[i].type == TOK_COMMENT; i++)
 		;
@@ -79,6 +81,7 @@ int analyze(const char *src, size_t len, const struct db *db,
 		case DIR_IFDEF:
 		case DIR_IFNDEF:
 			depth[i] = (unsigned char)level;
+			/* depth is one byte per token; 255 nested #ifs is enough */
 			if (level < 255)
 				level++;
 			break;
@@ -150,6 +153,7 @@ int analyze(const char *src, size_t len, const struct db *db,
 		if (!ifc)
 			continue;
 		p = prev_code(a.toks, i);
+		/* foo.asprintf and p->asprintf aren't uses of the interface */
 		if (p >= 0 && (tok_eq_str(src, &a.toks[p], ".") ||
 			       tok_eq_str(src, &a.toks[p], "->")))
 			continue;
@@ -182,7 +186,7 @@ int analyze(const char *src, size_t len, const struct db *db,
 
 		if (guard_close > guard_open && f->tok > guard_open &&
 		    f->tok < guard_close)
-			d--;
+			d--; /* guard itself isn't a conditional region */
 		f->conditional = d > 0;
 	}
 

@@ -27,6 +27,7 @@ struct lexer {
 
 static int is_ident_start(unsigned char c)
 {
+	/* high bytes pass through as-is, so utf-8 identifiers don't break lexing */
 	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' ||
 	       c >= 0x80;
 }
@@ -139,6 +140,7 @@ static int scan_quoted(struct lexer *lx, char quote, size_t start_line)
 	return 0;
 }
 
+/* numbers are scanned loosely; we never evaluate them */
 static void lex_number(struct lexer *lx)
 {
 	char prev = 0;
@@ -258,6 +260,7 @@ static void lex_directive(struct lexer *lx)
 	}
 }
 
+/* longer operators first, otherwise << would split <<= into two tokens */
 static size_t match_op(const char *s, size_t len, size_t pos)
 {
 	static const char *const ops[] = {

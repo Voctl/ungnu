@@ -75,6 +75,7 @@ int read_file(const char *path, char **data, size_t *len, char *err,
 	return 0;
 }
 
+/* copy token text without the backslash-newline splices */
 int tok_copy(const char *src, const struct token *t, char *buf, size_t sz)
 {
 	size_t p = t->start, end = t->start + t->len, out = 0;
@@ -98,6 +99,7 @@ int tok_copy(const char *src, const struct token *t, char *buf, size_t sz)
 	return 1;
 }
 
+/* same comparison as tok_copy, without the buffer */
 int tok_eq_str(const char *src, const struct token *t, const char *s)
 {
 	size_t p = t->start, end = t->start + t->len, k = 0;

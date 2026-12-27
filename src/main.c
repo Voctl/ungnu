@@ -77,6 +77,7 @@ int main(int argc, char **argv)
 	for (i = 0; i < opt.nfiles; i++) {
 		int rc = run_file(opt.files[i], &db, opt.mode, &had_issue);
 
+		/* 2 beats 1, 1 beats 0 */
 		if (rc > status)
 			status = rc;
 	}

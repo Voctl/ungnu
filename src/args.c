@@ -36,6 +36,7 @@ int parse_args(int argc, char **argv, struct options *opt)
 		return -1;
 	}
 
+	/* files and options can be mixed, except after -- */
 	for (i = 1; i < argc; i++) {
 		char *arg = argv[i];
 

@@ -49,6 +49,7 @@ static int find_name(const char *const *names, size_t n, const char *s, int *out
 	return -1;
 }
 
+/* $UNGNU_DB first, then ./data/interfaces, then the compiled-in path */
 static const char *default_path(char *buf, size_t sz)
 {
 	const char *env = getenv("UNGNU_DB");
@@ -238,6 +239,7 @@ int iface_is_issue(const struct iface *ifc)
 {
 	if (ifc->origin == ORIGIN_POSIX || ifc->origin == ORIGIN_ISO)
 		return 0;
+	/* getline is GNU origin but POSIX now, so the standard string wins */
 	if (strncmp(ifc->standard, "POSIX", 5) == 0)
 		return 0;
 	return 1;
