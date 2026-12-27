@@ -1,3 +1,6 @@
+/* parser.c - directive parsing and local function definition checks.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <ctype.h>
 #include <string.h>

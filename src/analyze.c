@@ -1,3 +1,6 @@
+/* analyze.c - token scan and interface lookup.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <stdlib.h>
 #include <string.h>

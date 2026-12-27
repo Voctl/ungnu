@@ -1,3 +1,5 @@
+# ungnu - build and test rules.
+# See LICENSE file for copyright and license details.
 CC ?= cc
 CFLAGS ?= -O2 -g
 WARN = -std=c11 -Wall -Wextra -Wpedantic -Werror

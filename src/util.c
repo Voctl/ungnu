@@ -1,3 +1,6 @@
+/* util.c - allocation, file reading and string set helpers.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <errno.h>
 #include <stdlib.h>

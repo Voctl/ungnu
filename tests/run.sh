@@ -1,4 +1,6 @@
 #!/bin/sh
+# tests/run.sh - test driver for make test.
+# See LICENSE file for copyright and license details.
 set -u
 
 cd "$(dirname "$0")/.." || exit 1

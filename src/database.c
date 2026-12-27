@@ -1,3 +1,6 @@
+/* database.c - interface database loader.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <ctype.h>
 #include <errno.h>

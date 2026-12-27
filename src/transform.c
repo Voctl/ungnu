@@ -1,3 +1,6 @@
+/* transform.c - rewriting, diff output and file replacement.
+ * See LICENSE file for copyright and license details.
+ */
 #define _XOPEN_SOURCE 700
 
 #include "ungnu.h"
@@ -29,9 +32,9 @@ static char *wrap_expect(const char *body, size_t n)
 	return s;
 }
 
-/* The second argument of __builtin_expect is not evaluated by GCC or Clang.
- * Only rewrite calls where it is plainly a constant, so a compiler that does
- * evaluate it cannot change behaviour. */
+/* Only drop the second argument when it is a plain constant expression.
+ * __builtin_expect treats it as a hint, but it is still an ordinary
+ * expression, so anything with side effects must be left alone. */
 static int const_tokens(const char *src, const struct token *toks, int from,
 			int to)
 {

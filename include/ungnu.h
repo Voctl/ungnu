@@ -1,3 +1,6 @@
+/* ungnu.h - shared types and declarations.
+ * See LICENSE file for copyright and license details.
+ */
 #ifndef UNGNU_H
 #define UNGNU_H
 

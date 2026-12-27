@@ -1,3 +1,6 @@
+/* diagnose.c - --check and --report output.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <string.h>
 

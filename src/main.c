@@ -1,3 +1,6 @@
+/* main.c - entry point and per-file driver.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <stdlib.h>
 

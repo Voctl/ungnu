@@ -1,8 +1,14 @@
 # ungnu interface database
-# fields: name|kind|origin|standard|availability|suggestion|safety|notes
-# kind: function, builtin, extension, keyword, variable, syntax, header, header-prefix
+# See LICENSE file for copyright and license details.
+#
+# One entry per line, eight fields separated by |:
+#   name|kind|origin|standard|availability|suggestion|safety|notes
+# kind: function, builtin, extension, keyword, variable, syntax, header,
+#       header-prefix
 # origin: GNU, Linux, compiler, POSIX, BSD, ISO
-# safety: auto (implemented automatic replacement), manual, unsafe, none
+# safety: none, manual, unsafe, auto
+#
+# Fields are trimmed. Blank lines and lines starting with # are ignored.
 
 # GNU functions and variables
 asprintf|function|GNU|GNU extension, not POSIX|glibc, musl, uClibc (needs _GNU_SOURCE)|snprintf with a computed buffer size|manual|Returns the length that would have been written; snprintf truncates instead.

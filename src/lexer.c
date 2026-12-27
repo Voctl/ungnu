@@ -1,3 +1,6 @@
+/* lexer.c - C tokenizer.
+ * See LICENSE file for copyright and license details.
+ */
 #include "ungnu.h"
 #include <stdio.h>
 #include <stdlib.h>
