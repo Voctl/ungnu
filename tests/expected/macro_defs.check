@@ -1,4 +1,0 @@
-tests/cases/macro_defs.c:31: GNU interface: asprintf
-  portability: GNU extension, not POSIX
-  suggestion: snprintf with a computed buffer size
-  automatic replacement: unavailable
