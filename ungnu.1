@@ -1,0 +1,119 @@
+.Dd December 27, 2026
+.Dt UNGNU 1
+.Os
+.Sh NAME
+.Nm ungnu
+.Nd report non-portable C interfaces
+.Sh SYNOPSIS
+.Nm
+.Fl -check | Fl -report | Fl -diff | Fl -fix
+.Ar file ...
+.Nm
+.Fl -help | Fl -version
+.Sh DESCRIPTION
+.Nm
+reads C source files token by token and reports uses of GNU, Linux, BSD,
+compiler-extension and POSIX interfaces.
+Interface data and suggestions are loaded from
+.Pa data/interfaces .
+.Pp
+The only automatic rewrite is
+.Ql __builtin_expect(expr, const)
+to
+.Ql ((long)(expr)) .
+Everything else is reported and left alone.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl -check
+Print each finding with its portability note, suggestion and whether an
+automatic replacement is available.
+Exit status is 1 if any finding counts as a portability issue, 0 otherwise.
+POSIX entries are printed but do not count as issues.
+.It Fl -report
+Print findings with the interface database fields and a summary by origin.
+.It Fl -diff
+Print a unified diff of the automatic rewrites.
+.It Fl -fix
+Apply automatic rewrites in place and print nothing on success.
+If there is nothing to rewrite, the file is left untouched.
+.It Fl -help
+Print usage.
+.It Fl -version
+Print the version.
+.El
+.Pp
+Options may appear before or after file names.
+Use
+.Fl -
+before file names that begin with
+.Sq - .
+Exactly one action is required.
+.Pp
+Files are processed in order.
+An error in one source file does not stop later files.
+Usage, database, lexer and I/O errors exit with status 2.
+.Sh ENVIRONMENT
+.Bl -tag -width UNGNU_DB
+.It Ev UNGNU_DB
+Path to the interface database.
+If set and non-empty, no other path is tried.
+.El
+.Pp
+Otherwise
+.Nm
+tries
+.Pa data/interfaces
+in the current directory, then the path compiled into the binary,
+normally
+.Pa /usr/local/share/ungnu/interfaces .
+.Sh FILES
+.Bl -tag -width /usr/local/share/ungnu/interfaces -compact
+.It Pa data/interfaces
+Pipe-delimited interface list, one entry per line.
+Each line has eight fields:
+.Ql name|kind|origin|standard|availability|suggestion|safety|notes .
+.It Pa /usr/local/share/ungnu/interfaces
+Installed copy of the database.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds -compact
+.It 0
+No portability issues found, or the operation completed.
+.It 1
+.Fl -check
+found at least one portability issue.
+.It 2
+Usage, database, lexer or I/O error.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+$ ungnu --check foo.c
+foo.c:1: GNU header: error.h
+  portability: GNU-specific header
+  suggestion: implement a small local error-reporting function
+  automatic replacement: unavailable
+.Ed
+.Sh LIMITATIONS
+There is no preprocessor.
+Includes are not followed, macros are not expanded and all
+.Ql #if
+branches are scanned.
+Findings inside conditional regions are marked and never rewritten,
+except inside a recognized whole-file include guard.
+Only angle-bracket includes are checked and function-like macro bodies
+are not scanned.
+.Pp
+.Fl -fix
+replaces the file through a temporary file in the same directory and a
+rename.
+Symlinks are followed and kept.
+File ownership and other metadata are not preserved.
+.Pp
+Only Linux has been tested, with GCC and Clang.
+.Sh SEE ALSO
+.Pa data/interfaces
+.Sh LICENSE
+BSD-2-Clause.
+See
+.Pa LICENSE .

@@ -23,8 +23,9 @@ make command line:
     make CC=clang
     make PREFIX=$HOME/.local install
 
-make install installs the binary under $(PREFIX)/bin and the database
-under $(DATADIR). At runtime the database is loaded from $UNGNU_DB if it
+make install installs the binary under $(PREFIX)/bin, the database
+under $(DATADIR) and the manual page under $(PREFIX)/share/man/man1.
+At runtime the database is loaded from $UNGNU_DB if it
 is set and non-empty, otherwise data/interfaces in the current directory,
 otherwise the compiled-in path $(DATADIR)/interfaces.
 

@@ -6,6 +6,7 @@ WARN = -std=c11 -Wall -Wextra -Wpedantic -Werror
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share/ungnu
+MANDIR ?= $(PREFIX)/share/man/man1
 
 CPPFLAGS += -Iinclude -DUNGNU_DATADIR=\"$(DATADIR)\"
 
@@ -27,9 +28,10 @@ test: ungnu
 	sh tests/run.sh
 
 install: ungnu
-	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(DATADIR)
+	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(DATADIR) $(DESTDIR)$(MANDIR)
 	install -m 755 ungnu $(DESTDIR)$(BINDIR)/ungnu
 	install -m 644 data/interfaces $(DESTDIR)$(DATADIR)/interfaces
+	install -m 644 ungnu.1 $(DESTDIR)$(MANDIR)/ungnu.1
 
 clean:
 	rm -f ungnu $(OBJ)
