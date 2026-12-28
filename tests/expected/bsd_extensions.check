@@ -105,8 +105,8 @@ tests/cases/bsd_extensions.c:38: GNU extension: typeof
 
 tests/cases/bsd_extensions.c:38: compiler builtin: __builtin_expect
   portability: GCC/Clang extension, not ISO C
-  suggestion: ((long)(expr)); the branch hint is dropped
-  automatic replacement: available (--fix)
+  suggestion: remove the hint only after checking the expression's type and required branch-hint behavior
+  automatic replacement: unavailable
 
 tests/cases/bsd_extensions.c:39: compiler extension: __attribute__
   portability: GCC/Clang extension, not ISO C

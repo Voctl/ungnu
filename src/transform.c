@@ -19,6 +19,30 @@ struct cand {
 	int has_body;
 };
 
+static int size_add(size_t a, size_t b, size_t *out)
+{
+	if (b > (size_t)-1 - a)
+		return -1;
+	*out = a + b;
+	return 0;
+}
+
+static int size_sub(size_t a, size_t b, size_t *out)
+{
+	if (b > a)
+		return -1;
+	*out = a - b;
+	return 0;
+}
+
+static int edit_delta(size_t total, size_t oldlen, size_t newlen,
+		      size_t *out)
+{
+	if (newlen >= oldlen)
+		return size_add(total, newlen - oldlen, out);
+	return size_sub(total, oldlen - newlen, out);
+}
+
 /* extra outer parens keep sizeof((long)(x)) the same size as sizeof(call) */
 static char *wrap_expect(const char *body, size_t n)
 {
@@ -215,9 +239,22 @@ void build_edits(const char *src, struct analysis *a, struct edits *out)
 			char *body;
 
 			qsort(inside, (size_t)nin, sizeof(*inside), cmp_edit_start);
-			for (k = 0; k < nin; k++)
-				total += strlen(inside[k].text) -
-					 (inside[k].end - inside[k].start);
+			for (k = 0; k < nin; k++) {
+				size_t next;
+
+				if (edit_delta(total, inside[k].end - inside[k].start,
+					      strlen(inside[k].text), &next) < 0) {
+					for (k = 0; k < nin; k++)
+						free(inside[k].text);
+					free(inside);
+					free(c->e.text);
+					c->e.text = NULL;
+					break;
+				}
+				total = next;
+			}
+			if (!c->e.text)
+				continue;
 			body = xmalloc(total + 1);
 			for (k = 0; k < nin; k++) {
 				size_t n = inside[k].start - pos;
@@ -273,9 +310,26 @@ char *apply_edits(const char *src, size_t len, const struct edits *e,
 	char *dst;
 	int i;
 
-	for (i = 0; i < e->n; i++)
-		total += strlen(e->v[i].text) - (e->v[i].end - e->v[i].start);
-	dst = xmalloc(total + 1);
+	if (outlen)
+		*outlen = 0;
+	if (!src || !e || e->n < 0 || (e->n > 0 && !e->v))
+		return NULL;
+	for (i = 0; i < e->n; i++) {
+		size_t oldlen, next;
+
+		if (!e->v[i].text || e->v[i].start > e->v[i].end ||
+		    e->v[i].end > len || e->v[i].start < pos)
+			return NULL;
+		oldlen = e->v[i].end - e->v[i].start;
+		if (edit_delta(total, oldlen, strlen(e->v[i].text), &next) < 0)
+			return NULL;
+		total = next;
+		pos = e->v[i].end;
+	}
+	pos = 0;
+	if (size_add(total, 1, &total) < 0)
+		return NULL;
+	dst = xmalloc(total);
 	for (i = 0; i < e->n; i++) {
 		size_t n = e->v[i].start - pos;
 		size_t tn = strlen(e->v[i].text);
@@ -289,7 +343,8 @@ char *apply_edits(const char *src, size_t len, const struct edits *e,
 	memcpy(dst + o, src + pos, len - pos);
 	o += len - pos;
 	dst[o] = '\0';
-	*outlen = o;
+	if (outlen)
+		*outlen = o;
 	return dst;
 }
 
@@ -301,6 +356,10 @@ static int write_all(int fd, const char *data, size_t len)
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
+			return -1;
+		}
+		if (n == 0) {
+			errno = EIO;
 			return -1;
 		}
 		data += n;
@@ -359,6 +418,10 @@ int write_file_atomic(const char *path, const char *data, size_t len,
 		goto out;
 	}
 	if (write_all(fd, data, len) < 0) {
+		snprintf(err, errsz, "%s", strerror(errno));
+		goto out;
+	}
+	if (fsync(fd) < 0) {
 		snprintf(err, errsz, "%s", strerror(errno));
 		goto out;
 	}

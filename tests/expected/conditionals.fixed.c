@@ -19,7 +19,7 @@ int dead(void)
 
 static int portable(int x)
 {
-	return ((long)(x > 0)) ? x : -x;
+	return __builtin_expect(x > 0, 1) ? x : -x;
 }
 
 #ifndef CONFIG_FAST

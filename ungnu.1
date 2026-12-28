@@ -17,11 +17,12 @@ compiler-extension and POSIX interfaces.
 Interface data and suggestions are loaded from
 .Pa data/interfaces .
 .Pp
-The only automatic rewrite is
-.Ql __builtin_expect(expr, const)
-to
-.Ql ((long)(expr)) .
-Everything else is reported and left alone.
+Automatic rewriting is currently disabled. The previous
+.Ql __builtin_expect
+rewrite used a cast to
+.Ql long ,
+which is not generally semantics-preserving. Such uses are reported for
+manual conversion; other interfaces are also reported and left alone.
 .Pp
 The options are as follows:
 .Bl -tag -width Ds
@@ -105,8 +106,8 @@ Only angle-bracket includes are checked and function-like macro bodies
 are not scanned.
 .Pp
 .Fl -fix
-replaces the file through a temporary file in the same directory and a
-rename.
+replaces a file through a securely-created temporary file in the same
+directory and a rename. There are currently no automatic rewrites.
 Symlinks are followed and kept.
 File ownership and other metadata are not preserved.
 .Pp

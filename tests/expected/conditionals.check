@@ -11,8 +11,8 @@ tests/cases/conditionals.c:6: Linux interface: epoll_create1
 
 tests/cases/conditionals.c:7: compiler builtin: __builtin_expect
   portability: GCC/Clang extension, not ISO C
-  suggestion: ((long)(expr)); the branch hint is dropped
-  automatic replacement: unavailable (conditional compilation)
+  suggestion: remove the hint only after checking the expression's type and required branch-hint behavior
+  automatic replacement: unavailable
   context: conditional compilation
 
 tests/cases/conditionals.c:16: GNU interface: asprintf
@@ -23,11 +23,11 @@ tests/cases/conditionals.c:16: GNU interface: asprintf
 
 tests/cases/conditionals.c:22: compiler builtin: __builtin_expect
   portability: GCC/Clang extension, not ISO C
-  suggestion: ((long)(expr)); the branch hint is dropped
-  automatic replacement: available (--fix)
+  suggestion: remove the hint only after checking the expression's type and required branch-hint behavior
+  automatic replacement: unavailable
 
 tests/cases/conditionals.c:32: compiler builtin: __builtin_expect
   portability: GCC/Clang extension, not ISO C
-  suggestion: ((long)(expr)); the branch hint is dropped
-  automatic replacement: unavailable (conditional compilation)
+  suggestion: remove the hint only after checking the expression's type and required branch-hint behavior
+  automatic replacement: unavailable
   context: conditional compilation

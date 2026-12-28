@@ -90,9 +90,8 @@ transform_case() {
 		bad "$name: --diff modified the source"
 		return
 	fi
-	if ! cmp -s "$EXPECTED/$diffexp" "$OUT/$name.diff"; then
-		bad "$name: --diff output differs"
-		diff -u "$EXPECTED/$diffexp" "$OUT/$name.diff" | sed 's/^/    /'
+	if [ -s "$OUT/$name.diff" ]; then
+		bad "$name: unsafe transformation produced a diff"
 		return
 	fi
 
@@ -103,9 +102,8 @@ transform_case() {
 		bad "$name: --fix exit $got or unexpected output"
 		return
 	fi
-	if ! cmp -s "$EXPECTED/$fixed" "$OUT/$name.fix"; then
-		bad "$name: --fix result differs"
-		diff -u "$EXPECTED/$fixed" "$OUT/$name.fix" | sed 's/^/    /'
+	if ! cmp -s "$CASES/$file" "$OUT/$name.fix"; then
+		bad "$name: unsafe transformation modified the source"
 		return
 	fi
 
@@ -115,24 +113,11 @@ transform_case() {
 		bad "$name: second --diff was not clean"
 		return
 	fi
-	if ! cmp -s "$EXPECTED/$fixed" "$OUT/$name.fix"; then
+	if ! cmp -s "$CASES/$file" "$OUT/$name.fix"; then
 		bad "$name: --diff touched the fixed file"
 		return
 	fi
 
-	if command -v patch > /dev/null 2>&1; then
-		mkdir -p "$OUT/$name.patch/tests/cases"
-		cp "$CASES/$file" "$OUT/$name.patch/tests/cases/$file"
-		if patch -s -p1 -d "$OUT/$name.patch" < "$EXPECTED/$diffexp"; then
-			if ! cmp -s "$EXPECTED/$fixed" "$OUT/$name.patch/tests/cases/$file"; then
-				bad "$name: patching --diff output does not match --fix result"
-				return
-			fi
-		else
-			bad "$name: --diff output does not apply with patch"
-			return
-		fi
-	fi
 	ok
 }
 
@@ -274,8 +259,8 @@ fi
 cp "$CASES/transform_expect.c" "$OUT/mode.c"
 chmod 640 "$OUT/mode.c"
 if "$UNGNU" --fix "$OUT/mode.c" > "$OUT/mode.out" 2>&1 &&
-   [ "$(ls -l "$OUT/mode.c" | cut -c1-10)" = "-rw-r-----" ] &&
-   cmp -s "$EXPECTED/transform_expect.fixed.c" "$OUT/mode.c"; then
+	   [ "$(ls -l "$OUT/mode.c" | cut -c1-10)" = "-rw-r-----" ] &&
+	   cmp -s "$CASES/transform_expect.c" "$OUT/mode.c"; then
 	ok
 else
 	bad "--fix did not preserve the file mode"
@@ -285,7 +270,7 @@ fi
 cp "$CASES/transform_expect.c" "$OUT/target.c"
 ln -s target.c "$OUT/link.c"
 if "$UNGNU" --fix "$OUT/link.c" > "$OUT/link.out" 2>&1 && [ -L "$OUT/link.c" ] &&
-   cmp -s "$EXPECTED/transform_expect.fixed.c" "$OUT/target.c"; then
+   cmp -s "$CASES/transform_expect.c" "$OUT/target.c"; then
 	ok
 else
 	bad "--fix replaced the symlink or did not update its target"
@@ -324,12 +309,34 @@ if [ "$got" -eq 1 ] && [ ! -s "$OUT/large.err" ] &&
 else
 	bad "large file: unexpected --check result (exit $got)"
 fi
-if "$UNGNU" --fix "$LARGE" > "$OUT/large.fixout" 2>&1 &&
-   grep -q '((long)(x))' "$LARGE" && grep -q 'asprintf(&s' "$LARGE" &&
-   ! grep -q '__builtin_expect' "$LARGE"; then
+	if "$UNGNU" --fix "$LARGE" > "$OUT/large.fixout" 2>&1 &&
+	   grep -q '__builtin_expect' "$LARGE" && grep -q 'asprintf(&s' "$LARGE"; then
 	ok
 else
 	bad "large file: --fix did not rewrite only the builtin"
+fi
+
+# database records longer than the old fixed line buffer are accepted
+LONG_DB="$OUT/long.interfaces"
+awk 'BEGIN { printf "long_name|function|GNU|extension|test|manual|manual|"; for (i = 0; i < 5000; i++) printf "x"; print ""; print "asprintf|function|GNU|extension|test|manual|manual|test" }' > "$LONG_DB"
+if UNGNU_DB="$LONG_DB" "$UNGNU" --check "$CASES/clean.c" > "$OUT/long-db.out" 2> "$OUT/long-db.err" &&
+   [ ! -s "$OUT/long-db.err" ]; then
+	ok
+else
+	bad "long database record was not accepted"
+fi
+
+# duplicate records are rejected with an actionable location
+DUP_DB="$OUT/duplicate.interfaces"
+printf '%s\n' \
+	'foo|function|GNU|extension|test|manual|manual|first' \
+	'foo|function|GNU|extension|test|manual|manual|second' > "$DUP_DB"
+UNGNU_DB="$DUP_DB" "$UNGNU" --check "$CASES/clean.c" > "$OUT/duplicate.out" 2> "$OUT/duplicate.err"
+got=$?
+if [ "$got" -eq 2 ] && grep -q 'duplicate interface.*foo' "$OUT/duplicate.err"; then
+	ok
+else
+	bad "duplicate database record was not rejected"
 fi
 
 echo "$pass passed, $fail failed"

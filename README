@@ -4,10 +4,11 @@ ungnu reads C source files token by token and reports uses of GNU, Linux,
 BSD, compiler-extension and POSIX interfaces. Interface data and
 suggestions live in data/interfaces.
 
-Automatic rewriting is narrow. Only __builtin_expect calls are rewritten,
-and only when the second argument is a plain constant expression and the
-call is outside conditional compilation. Everything else is reported and
-left alone.
+Automatic rewriting is currently disabled. The former __builtin_expect
+rewrite used a cast to long; that is not generally type- or behavior-
+preserving, so the interface is reported for manual conversion instead.
+The edit engine remains checked and tested for future narrowly proven
+rewrites.
 
 
 BUILDING
@@ -76,7 +77,9 @@ prefix match.
 The kind field is one of function, builtin, extension, keyword, variable,
 syntax, header or header-prefix. The origin field is one of GNU, Linux,
 compiler, POSIX, BSD or ISO. The safety field is one of none, manual,
-unsafe or auto; only __builtin_expect actually has an automatic rewrite.
+unsafe or auto. An auto entry may only be used by an implementation with a
+proven, semantics-preserving rewrite; the shipped database currently has
+no automatic rewrite.
 
 Adding an entry needs no rebuild. Point UNGNU_DB at the edited file, or
 replace data/interfaces in the working directory.
@@ -90,9 +93,10 @@ regions are marked and never rewritten, except inside a recognized
 whole-file include guard. Only angle-bracket includes are checked,
 function-like macro bodies are not scanned, and unknown names are ignored.
 
---fix replaces the file through a temporary file in the same directory and
-a rename. Symlinks are followed and kept. File ownership and other
-metadata are not preserved. Only Linux has been tested, with GCC and Clang.
+--fix replaces a file through a securely-created temporary file in the same
+directory and a rename. Symlinks are followed and kept. File ownership and
+other metadata are not preserved. The analyzer does not run the C
+preprocessor or compile the input.
 
 
 LICENSE

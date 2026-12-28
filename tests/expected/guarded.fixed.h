@@ -5,7 +5,7 @@
 
 static int check(int x)
 {
-	return ((long)(x));
+	return __builtin_expect(x, 1);
 }
 
 #endif

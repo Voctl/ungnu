@@ -7,15 +7,19 @@ static int side_effect(int *p)
 
 int classify(int x, int threshold)
 {
-	int a = ((long)(x > 0));
-	int b = ((long)((x == 0 ? 1 : 0)));
-	int c = ((long)(((long)(x))));
-	int d = ((long)(side_effect(&x)));
-	int e = ((long)(x * 2 + 1));
-	long f = ((long)(x));
-	int g = ((long)(x));
+	int a = __builtin_expect(x > 0, 1);
+	int b = __builtin_expect((x == 0 ? 1 : 0), 0);
+	int c = __builtin_expect(__builtin_expect(x, 1), 0);
+	int d = __builtin_expect(side_effect(&x), 1L);
+	int e = __builtin_expect(
+		x * 2 + 1,
+		0);
+	long f = __builtin_expect(x, (1));
+	int g = __builtin_expect(x,
+		/* the hint below */
+		1);
 	int h = __builtin_expect(x, threshold);
-	int k = sizeof ((long)(x));
+	int k = sizeof __builtin_expect(x, 1);
 	/* __builtin_expect(x, 1) stays in comments */
 	const char *s = "__builtin_expect(x, 1)";
 

@@ -1,6 +1,8 @@
 /* database.c - interface database loader.
  * See LICENSE file for copyright and license details.
  */
+#define _POSIX_C_SOURCE 200809L
+
 #include "ungnu.h"
 #include <ctype.h>
 #include <errno.h>
@@ -69,7 +71,8 @@ static const char *default_path(char *buf, size_t sz)
 int db_load(const char *path, struct db *db, char *err, size_t errsz)
 {
 	char pathbuf[1024];
-	char line[1024];
+	char *line = NULL;
+	size_t linesz = 0;
 	FILE *f;
 	int lineno = 0;
 
@@ -84,18 +87,23 @@ int db_load(const char *path, struct db *db, char *err, size_t errsz)
 		return -1;
 	}
 
-	while (fgets(line, sizeof(line), f)) {
+	for (;;) {
+		ssize_t got = getline(&line, &linesz, f);
 		char *fields[8];
 		char *p, *nl;
 		struct iface ifc;
 		int i;
 
+		if (got < 0) {
+			if (ferror(f)) {
+				snprintf(err, errsz, "%s: read error: %s", path,
+					 strerror(errno));
+				goto fail;
+			}
+			break;
+		}
 		lineno++;
 		nl = strchr(line, '\n');
-		if (!nl && !feof(f)) {
-			snprintf(err, errsz, "%s:%d: line too long", path, lineno);
-			goto fail;
-		}
 		if (nl)
 			*nl = '\0';
 		p = trim(line);
@@ -154,6 +162,16 @@ int db_load(const char *path, struct db *db, char *err, size_t errsz)
 				 path, lineno);
 			goto fail;
 		}
+		for (i = 0; i < db->n; i++) {
+			if (strcmp(db->items[i].name, fields[0]) == 0 &&
+				db->items[i].kind == ifc.kind &&
+				db->items[i].origin == ifc.origin) {
+				snprintf(err, errsz,
+					 "%s:%d: duplicate interface '%s'", path,
+					 lineno, fields[0]);
+				goto fail;
+			}
+		}
 
 		ifc.name = xstrdup(fields[0]);
 		ifc.standard = xstrdup(fields[3]);
@@ -165,10 +183,12 @@ int db_load(const char *path, struct db *db, char *err, size_t errsz)
 		db->items[db->n++] = ifc;
 	}
 
+	free(line);
 	fclose(f);
 	return 0;
 
 fail:
+	free(line);
 	fclose(f);
 	db_free(db);
 	return -1;

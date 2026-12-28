@@ -32,6 +32,12 @@ static int run_file(const char *path, const struct db *db, enum mode mode,
 		print_report(path, &a);
 	} else if (ed.n > 0) {
 		dst = apply_edits(src, len, &ed, &dstlen);
+		if (!dst) {
+			fprintf(stderr, "ungnu: %s: invalid or overflowing edit set\n",
+				path);
+			rc = 2;
+			goto done;
+		}
 		if (mode == MODE_DIFF) {
 			print_diff(path, src, len, dst, dstlen, &ed);
 		} else if (write_file_atomic(path, dst, dstlen, err,
@@ -42,6 +48,7 @@ static int run_file(const char *path, const struct db *db, enum mode mode,
 		free(dst);
 	}
 
+	done:
 	edits_free(&ed);
 	analysis_free(&a);
 	free(src);
